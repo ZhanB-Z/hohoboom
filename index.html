@@ -21,7 +21,7 @@
 // TODO: арсенал: выбор оружия перед стартом, большая часть закрыта и открывается за достижения; у всего оружия равный урон в секунду
 // TODO: оружие: обсудить новое оружие вроде ракетницы (rocket launcher)
 // TODO: снежкомёт отстаёт от леденцов при прокачке: на него не действуют крит, Насквозь, Упругие конфеты и Гирлянда (вариант: крит на взрыв снежка)
-const VERSION = '0.38.0';   // версия игры: 0.<номер сборки>.<исправление>; история в CHANGELOG.md
+const VERSION = '0.39.0';   // версия игры: 0.<номер сборки>.<исправление>; история в CHANGELOG.md
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -239,9 +239,10 @@ const UPS = [
   { k: 'dur',    b: 'gold',    n: 'Долгие чудеса',     i: '⏳', max: 3, d: 'Бонусы действуют\nна 25% дольше' },
   { k: 'magnet', b: 'gold',    n: 'Магнит-варежки',    i: '🧲', max: 3, d: 'Бонусы притягиваются\nиздалека' },
   { k: 'gifts',  b: 'gold',    n: 'Взломщик подарков', i: '🔓', max: 2, d: 'Подарки открываются\nна 1 выстрел быстрее' },
-  { k: 'sniff',  b: 'gold',    n: 'Чутьё на ловушки',  i: '👃', max: 3, d: 'Ловушек в подарках\nменьше' },
+  { k: 'sniff',  b: 'gold',    n: 'Чутьё на ловушки',  i: '👃', max: 3, d: 'Ловушки в подарках\nвидно заранее',
+    lv: (a, b) => ['', 'Подарки-ловушки\nпомечены черепом ☠', 'Ловушек вдвое меньше:\n10% вместо 20%', 'Ловушка при открытии\nстановится бонусом'][b] },   // каждый уровень даёт новое
   { k: 'chain',  b: 'blue',    n: 'Гирлянда',          i: '💡', max: 5, d: 'Попадание бьёт током\nещё одного врага рядом\n(половина урона)' },
-  { k: 'luck',   b: 'gold',    n: 'Клевер удачи',      i: '🍀', max: 3, d: 'Подарки появляются\nна 20% чаще,\nловушек среди них не больше' },
+  { k: 'luck',   b: 'gold',    n: 'Клевер удачи',      i: '🍀', max: 3, d: 'Подарки появляются\nна 20% чаще,\nдоля ловушек та же' },
 ];
 const GIFT_COLORS = ['#e63946', '#2a9d8f', '#4361ee', '#f77f00', '#9b5de5', '#06d6a0'];
 const LIGHTS = ['#ff4d4d', '#ffd23f', '#4be37a', '#4db8ff'];
@@ -693,7 +694,8 @@ function spawnGift(heart = false) {
   do { x = rand(90, W - 90); y = rand(130, H - 90); tries++; } while (Math.hypot(x - P.x, y - P.y) < 150 && tries < 20);
   const hp = Math.max(1, 3 - U('gifts'));
   gifts.push({ x, y, hp, mhp: hp, type, heart, life: heart ? 90 : 16, ph: Math.random() * 6, fl: 0, acc: 0,
-    trap: !heart && Math.random() < Math.max(.02, .2 - .06 * U('sniff')), col: GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)] });
+    trap: !heart && Math.random() < (U('sniff') >= 2 ? .1 : .2),   // Чутьё 2+: ловушек вдвое меньше
+    col: GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)] });
 }
 
 /* ---------- ЭФФЕКТЫ ---------- */
@@ -1165,7 +1167,8 @@ function hitGift(g) {
 }
 function openGift(g) {
   g.dead = true;
-  if (g.trap) { trapEffect(g); return; }
+  if (g.trap && U('sniff') >= 3) addText(g.x, g.y - 30, 'ЛОВУШКА ОБЕЗВРЕЖЕНА!', '#7dff9a', 16);   // Чутьё 3: вместо ловушки — обычный бонус
+  else if (g.trap) { trapEffect(g); return; }
   sfx.gift();
   flashes.push({ x: g.x, y: g.y, r: 200, t: .3, max: .3, col: '#ffd23f' });
   burst(g.x, g.y, 40, [g.col, '#ffd23f', '#fff', '#4be37a', '#4db8ff'], 330, .9, 4, true, 250);
@@ -1196,7 +1199,8 @@ function trapEffect(g) {
 // Экран выбора улучшения: ёлочные игрушки на нитках, выбранная разбивается
 const PICK_DUR = .6;   // сколько секунд идёт анимация выбора
 let chosen = null, uiParts = [];   // chosen: { i (номер шара, -1 при свободном выборе), u (улучшение), at }
-let freePick = false;   // после волны с боссом: вместо 4 шаров любой навык из дерева
+let freePick = false, freeLeft = 0, freeBoss = 0;   // после волны с боссом: вместо 4 шаров навыки из дерева; сколько ещё выбрать; сколько было боссов
+const bossPicks = nb => nb === 1 ? 2 : nb;   // один босс — 2 навыка, несколько — по навыку за каждого
 const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const easeBack = t => { t = clamp(t, 0, 1); return 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); };
 
@@ -1205,7 +1209,7 @@ function openUpgrade() {
   shuffle(pool);
   cards = pool.slice(0, 4);   // четыре улучшения на выбор
   if (!cards.length) { startWave(wave + 1); return; }   // всё прокачано до максимума: сразу следующая волна
-  freePick = bossesAt(wave).length > 0;   // награда за босса: свободный выбор
+  freeBoss = bossesAt(wave).length; freePick = freeBoss > 0; freeLeft = bossPicks(freeBoss);   // награда за боссов: свободный выбор
   state = 'upgrade'; upT = 0; chosen = null; uiParts = [];
   sfx.wave();
 }
@@ -1254,6 +1258,7 @@ function applyUp(u) {
   burst(P.x, P.y, 40, ['#ffd23f', '#fff', u.k === 'hp' ? '#ff6b8a' : '#7fe3ff'], 320, .8, 4, true);
   addRing(P.x, P.y, 140, '#ffd23f', .6);
   addText(P.x, P.y - 40, u.i + ' ' + u.n, '#ffd23f', 22);
+  if (freePick && --freeLeft > 0 && UPS.some(q => U(q.k) < q.max)) { upT = .2; return; }   // награда за боссов: выбрать ещё
   state = 'play';
   startWave(wave + 1); spawnGift();
   P.inv = Math.max(P.inv, 1.2); eb = []; shocks = [];
@@ -2271,6 +2276,8 @@ function drawGift(g) {
   const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 48);
   glow.addColorStop(0, `hsla(${(time * 120 + g.ph * 60) % 360},100%,70%,.45)`); glow.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 48, 0, TAU); ctx.fill();
+  const marked = g.trap && U('sniff') >= 1 && U('sniff') < 3;   // Чутьё 1–2: ловушка видна — красное мерцание и череп
+  if (marked) { const k = .5 + .5 * Math.sin(time * 6 + g.ph); ctx.fillStyle = `rgba(255,40,40,${.25 + .25 * k})`; ctx.beginPath(); ctx.arc(0, 0, 34 + k * 6, 0, TAU); ctx.fill(); }
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(2, 22, 20, 8, 0, 0, TAU); ctx.fill();
   ctx.translate(0, bob); ctx.rotate(Math.sin(time * 2 + g.ph) * .08);
   if (g.fl > 0) ctx.scale(1.15, 1.15);
@@ -2281,6 +2288,7 @@ function drawGift(g) {
   ctx.font = `bold 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)';
   ctx.fillText('?', -11, 11); ctx.fillText('?', 11, -7);
   ctx.restore();
+  if (g.trap && U('sniff') >= 1 && U('sniff') < 3) { ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('☠️', g.x, g.y - 40 + Math.sin(time * 4 + g.ph) * 3); }
   if (g.heart) { ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('❤️', g.x, g.y - 40 + Math.sin(time * 4) * 3); }
   for (let i = 0; i < g.mhp; i++) { ctx.fillStyle = i < g.hp ? '#ffd23f' : 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.arc(g.x - (g.mhp - 1) * 5 + i * 10, g.y + 34, 3, 0, TAU); ctx.fill(); }
 }
@@ -2673,9 +2681,9 @@ const SKILL_INFO = {
   dur:    { L: l => `+${25 * l}% ко времени`, full: 'Бонусы из подарков и подобранное оружие действуют дольше.' },
   magnet: { L: l => `притягивает с ${(140 + 60 * l) / 10} м`, full: 'Бонусы на земле сами летят к Санте с большего расстояния. Стандарт — 14 м.' },
   gifts:  { L: l => `подарок открывается с ${pl(3 - l, 'выстрела', 'выстрелов', 'выстрелов')}`, full: 'Стандарт — подарок открывается с 3 выстрелов. Ещё подарки появляются чуть чаще (+5% за уровень).' },
-  sniff:  { L: l => `ловушек ${20 - 6 * l}% (стандарт 20%)`, full: 'Меньше подарков оказываются ловушками.' },
+  sniff:  { L: l => ['', 'ловушки помечены черепом ☠', 'ловушек вдвое меньше: 10% (стандарт 20%)', 'ловушка при открытии становится бонусом'][l], full: 'Каждый уровень добавляет своё: сначала видно, какие подарки — ловушки, потом их становится меньше, потом они безвредны.' },
   chain:  { L: l => `ток бьёт ещё ${pl(l, 'врага', 'врагов', 'врагов')}`, full: 'Попадание пули леденцов или Хоровода бьёт током ближайших врагов по цепочке, каждого на половину урона. На снежки, лазер и мины не действует.' },
-  luck:   { L: l => `подарки на ${20 * l}% чаще, на поле до ${3 + l}`, full: 'Подарки появляются чаще, и их может лежать больше одновременно. Доля ловушек не растёт.' },
+  luck:   { L: l => `подарки на ${20 * l}% чаще, на поле до ${3 + l}`, full: 'Подарки появляются чаще, и их может лежать больше одновременно. Доля ловушек та же, что без навыка; меньше ловушек даёт «Чутьё на ловушки».' },
 };
 let skillSel = null;   // открытая карточка навыка в «Навыках»
 let skillsFrom = 'play';   // куда вернуться после закрытия
@@ -2717,7 +2725,7 @@ function drawSkills(pick = false) {
   if (pick) {
     bigText(`ВОЛНА ${wave} ПРОЙДЕНА!`, 74, 46, '#ffd23f', '#ffd23f');
     ctx.font = `bold 19px ${FONT}`; ctx.fillStyle = '#ffe9a0'; ctx.textAlign = 'center';
-    ctx.fillText('Награда за босса: возьми любой навык — клик по строке', W / 2, 110);
+    ctx.fillText(`Награда за ${freeBoss > 1 ? 'боссов' : 'босса'}: выбери ещё ${pl(freeLeft, 'навык', 'навыка', 'навыков')} — клик по строке`, W / 2, 110);
   } else {
     bigText('НАВЫКИ', 74, 46, '#9ae6ff', '#9ae6ff');
     ctx.font = `17px ${FONT}`; ctx.fillStyle = '#9fb6e0'; ctx.textAlign = 'center';

@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 Before 1.0 the version is 0.<build>.<patch>.
 
+## [0.39.0] — 2026-11-22
+### Changed
+- Trap Sense: every level adds something new. Level 1 marks trap gifts with a red glow and a skull, level 2 halves the share of traps (10% instead of 20%), level 3 turns a trap into a normal bonus when opened.
+- Lucky Clover's description no longer suggests it reduces traps: the share of traps stays the same.
+- Boss reward: two skills for a wave with one boss, one skill per boss when there are several.
+
 ## [0.38.0] — 2026-11-21
 ### Added
 - New boss: the Giant Snowman on wave 15 in Standard and Hardcore. He throws fans of big snowballs, breaks off three snowmen with every quarter of health lost and shrinks. His Blizzard leaves Santa seeing only a small circle around himself.
