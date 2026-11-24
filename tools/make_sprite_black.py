@@ -40,7 +40,7 @@ col = np.clip(rgb / safe, 0, 255)
 col = np.where(alpha[..., None] > 0, col, 0)
 
 out = np.dstack([col, alpha * 255]).astype(np.uint8)
-img = Image.fromarray(out, "RGBA")
+img = Image.fromarray(out)   # 4 channels -> RGBA
 
 bbox = img.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
 pad = 8
