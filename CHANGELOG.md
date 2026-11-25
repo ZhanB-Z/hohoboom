@@ -3,6 +3,20 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 Before 1.0 the version is 0.<build>.<patch>.
 
+## [0.40.0] — 2026-11-24
+### Added
+- Fourth mode, Permafrost (−45°): 30 waves, the final wave brings all four bosses at once.
+- Blizzard trap: a gift can hide a blizzard that leaves Santa seeing only a small circle around himself for 5 s.
+- Howling wind during any blizzard (trap or Giant Snowman); other sounds, music and voice are muffled while it lasts.
+- Nutcracker images: walking with a sabre and a stomp pose with arms spread.
+- `tools/make_sprite_magenta.py` cuts a character out of a magenta background.
+### Changed
+- Modes renamed after the weather, each with its temperature: Light Frost (−15°), Snowstorm (−25°), Blizzard (−35°), Permafrost (−45°).
+- Bigger mode cards with a short description, the final bosses and the record.
+- After wave 25 ordinary monsters stop getting faster; their health keeps growing.
+### Fixed
+- Mode cards in the menu were not highlighted under the mouse.
+
 ## [0.39.0] — 2026-11-22
 ### Changed
 - Trap Sense: every level adds something new. Level 1 marks trap gifts with a red glow and a skull, level 2 halves the share of traps (10% instead of 20%), level 3 turns a trap into a normal bonus when opened.
