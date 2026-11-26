@@ -21,7 +21,7 @@
 // TODO: оружие: обсудить новое оружие вроде ракетницы (rocket launcher)
 // TODO: ловушка «Порыв ветра»: сдувает Санту в случайную сторону (влево, вправо, вверх, вниз, по диагонали)
 // TODO: снежкомёт отстаёт от леденцов при прокачке: на него не действуют крит, Насквозь, Упругие конфеты и Гирлянда (вариант: крит на взрыв снежка)
-const VERSION = '0.40.0';   // версия игры: 0.<номер сборки>.<исправление>; история в CHANGELOG.md
+const VERSION = '0.42.0';   // версия игры: 0.<номер сборки>.<исправление>; история в CHANGELOG.md
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -32,7 +32,23 @@ const DEBUG = new URLSearchParams(location.search).has('debug');
 const CLASSIC = new URLSearchParams(location.search).has('classic');
 // Все картинки игры создаются через new Image(): запоминаем их, чтобы показать экран загрузки и собрать фон один раз, когда всё загрузилось.
 const ALL_IMGS = [];
-{ const NativeImage = window.Image; window.Image = function (...a) { const im = new NativeImage(...a); ALL_IMGS.push(im); return im; }; }
+// Картинки лежат в двух видах: .webp (в несколько раз легче — грузится он) и исходный .png (запасной: если .webp нет, берётся .png).
+// ?png в адресе — грузить только .png, чтобы сравнить качество.
+const ONLY_PNG = new URLSearchParams(location.search).has('png');
+{
+  const NativeImage = window.Image, srcProp = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  window.Image = function (...a) {
+    const im = new NativeImage(...a); ALL_IMGS.push(im);
+    Object.defineProperty(im, 'src', { get: () => srcProp.get.call(im), set: v => {
+      if (!ONLY_PNG && /\.png$/.test(v)) {
+        const png = v; v = v.replace(/\.png$/, '.webp');
+        im.addEventListener('error', () => { if (srcProp.get.call(im).endsWith('.webp')) srcProp.set.call(im, png); }, { once: true });
+      }
+      srcProp.set.call(im, v);
+    } });
+    return im;
+  };
+}
 const LOAD_START = performance.now();
 const loadDone = () => ALL_IMGS.every(im => im.complete) || performance.now() - LOAD_START > 8000;   // дольше 8 секунд не ждём
 let bgDirty = false;   // картинка догрузилась: фон пересобрать (один раз, в ближайшем кадре)

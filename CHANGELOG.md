@@ -3,6 +3,23 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 Before 1.0 the version is 0.<build>.<patch>.
 
+## [0.42.0] — 2026-11-26
+### Added
+- `tools/png_to_webp.py` makes a WebP copy next to every PNG in `Media/`.
+### Changed
+- Images load as WebP: the first visit downloads about 10 MB instead of 57 MB. The PNGs stay in the repository as originals and are used if a WebP file is missing; `index.html?png` loads only the PNGs, to compare.
+
+## [0.41.0] — 2026-11-25
+### Added
+- Boss sounds: Krampus growls before his charge and roars during it; the Nutcracker's jaw clacks, his wood creaks before a stomp and his caramel splats; the Snow Queen chimes, screams in her rage phase and shatters ice when she reappears; the Giant Snowman stomps, crunches and howls up his blizzard. Every boss has its own death sound.
+- Test mode: Y summons Krampus, T the Nutcracker; `index.html?debug&first=nutcracker` picks the enemies of the first wave (several separated by commas, a count after `*`: `first=snowman*3,elf*2`).
+### Changed
+- Traps by mode: 15% of gifts in Light Frost, 20% in Snowstorm, 25% in Blizzard, 30% in Permafrost, where ice traps are more common. Mode cards say whether there are fewer or more traps.
+- Snowmen, throwers and bosses have 10% less health in Light Frost, 15% more in Blizzard and 30% more in Permafrost.
+- Softer shooting sound; the announcer voice is half as loud.
+### Removed
+- Test mode no longer puts the Snow Queen alone in the first wave.
+
 ## [0.40.0] — 2026-11-24
 ### Added
 - Fourth mode, Permafrost (−45°): 30 waves, the final wave brings all four bosses at once.

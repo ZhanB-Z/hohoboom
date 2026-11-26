@@ -23,4 +23,4 @@ Download the repository and open `index.html` in a browser.
 - M — mute
 
 ## Version
-0.40.0. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+0.42.0. See [CHANGELOG.md](CHANGELOG.md) for the full history.
