@@ -3,6 +3,12 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 Before 1.0 the version is 0.<build>.<patch>.
 
+## [0.43.0] — 2026-11-26
+### Changed
+- The code moved from `index.html` into 16 files in `js/`, one per topic: sound, waves, bosses, ice, drawing, menu, skills and so on. The game still opens straight from `index.html`, no server needed.
+### Removed
+- The unused test setting that limited every wave to one enemy type; `index.html?debug&first=…` does this now.
+
 ## [0.42.0] — 2026-11-26
 ### Added
 - `tools/png_to_webp.py` makes a WebP copy next to every PNG in `Media/`.

@@ -2,11 +2,20 @@
 
 **Save Christmas from the Snow Queen's army!**
 
+![Main menu](screenshots/menu.webp)
+
 A top-down New Year shooter: waves of monsters, power-ups and traps hidden in gifts,
 upgrades between waves, a boss every 5 waves, and four modes — 15, 20, 25 or 30 waves — ending with the Snow Queen.
-The whole game is a single HTML file — nothing to install.
+Nothing to install: the game runs in the browser from `index.html`; the code is in `js/`.
 
 The in-game text is in Russian for now; an English version is planned.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Krampus arrives](screenshots/battle_krampus.webp) | ![Ice Laser](screenshots/battle_laser.webp) |
+| ![The Nutcracker and a crowd](screenshots/battle_nutcracker.webp) | ![The Snow Queen's rage](screenshots/battle_queen.webp) |
 
 ## How to play
 Download the repository and open `index.html` in a browser.
@@ -23,4 +32,4 @@ Download the repository and open `index.html` in a browser.
 - M — mute
 
 ## Version
-0.42.0. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+0.43.0. See [CHANGELOG.md](CHANGELOG.md) for the full history.
