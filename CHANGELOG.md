@@ -3,6 +3,19 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 Before 1.0 the version is 0.<build>.<patch>.
 
+## [0.44.0] — 2026-11-30
+### Added
+- Run time and best combo on the victory and game-over screens.
+- Play the same mode again right from the victory screen: Enter or R.
+- A check mark on the cards of completed modes.
+- Every mode has five descriptions; a random set, the same for all modes, is shown each time the page opens.
+- Tab icon, and a title, description and picture for link previews.
+### Changed
+- R during a run restarts only on the second press within 2 s.
+- Sound turned off with M stays off after a reload; the menu and the pause screen say so.
+- The Nutcracker is about a fifth smaller, both his picture and the area bullets hit.
+- README: six battle screenshots, three of them from real games.
+
 ## [0.43.0] — 2026-11-26
 ### Changed
 - The code moved from `index.html` into 16 files in `js/`, one per topic: sound, waves, bosses, ice, drawing, menu, skills and so on. The game still opens straight from `index.html`, no server needed.

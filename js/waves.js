@@ -6,7 +6,7 @@ function reset() {
   if (TEST_LIVES) P.hp = P.max = TEST_LIVES;
   bullets = []; enemies = []; gifts = []; orbs = []; parts = []; texts = []; rings = [];
   mines = []; eb = []; shocks = []; qspikes = []; caramels = []; blizT = 0; blizK = 0; callouts = []; flashes = []; prints = []; ice = []; streaks = []; windT = 0; dying = []; zaps = [];
-  score = 0; combo = 0; comboT = 0; shake = 0; buffs = {}; kills = 0; hurtFlash = 0; nextGift = 4; overT = 0;
+  score = 0; combo = 0; comboT = 0; shake = 0; buffs = {}; kills = 0; hurtFlash = 0; nextGift = 4; overT = 0; runT = 0; maxCombo = 0; restartT = 0;
   up = {}; clearT = 0; mk = 0; mkT = 0; slowT = 0; autoSlow = 0; autoSlowCd = 0; zoom = 0; whiteFlash = 0; introE = null; introT = 0;
   if (dctx) dctx.clearRect(0, 0, W, H);
   startWave(1);

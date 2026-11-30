@@ -28,7 +28,19 @@ function saveBest() { if (score > best) { best = score; try { localStorage.setIt
 loadBest();
 let mx = 400, my = 300, mouseDown = false;
 const keys = {};
-let muted = false;
+let muted = false;   // звук выключен клавишей M; запоминается в браузере
+try { muted = localStorage.getItem('hohoboom_muted') === '1'; } catch (e) {}
+function toggleMute() { muted = !muted; try { localStorage.setItem('hohoboom_muted', muted ? '1' : '0'); } catch (e) {} }
+// Итоги забега: время (только сама игра, без пауз и выбора навыков, без замедлений) и лучшее комбо
+let runT = 0, maxCombo = 0;
+const runTime = () => `${Math.floor(runT / 60)}:${String(Math.floor(runT % 60)).padStart(2, '0')}`;
+// R в бою и на паузе: забег сбрасывается только вторым нажатием, пока идёт restartT (с)
+const RESTART_WAIT = 2;
+let restartT = 0;
+// Пройденные режимы: галочка на карточке. В тестовом режиме — только до перезагрузки, чтобы N и U не засчитывались.
+const wins = new Set();
+for (const k of MODE_KEYS) try { if (localStorage.getItem('hohoboom_win_' + k)) wins.add(k); } catch (e) {}
+function saveWin() { wins.add(mode); if (!DEBUG) try { localStorage.setItem('hohoboom_win_' + mode, 1); } catch (e) {} }
 const U = k => up[k] || 0;
 const dmgMul = () => 1 + .25 * U('dmg');
 const rateMul = () => (buffs.rapid > 0 ? 2.4 : 1) * (1 + .15 * U('rate'));

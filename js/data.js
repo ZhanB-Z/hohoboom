@@ -8,7 +8,7 @@ const ENM = {
   thrower:   { hp: 4,   sp: 50,  r: 20, pts: 60,   col: '#dff0ff', splat: '#d5f0ff', pref: 330 },
   krampus:   { hp: 40,  sp: 72,  r: 32, pts: 300,  col: '#3b2040', splat: '#b44cff', boss: 1, name: 'КРАМПУС' },
   queen:     { hp: 90,  sp: 70,  r: 32, pts: 800,  col: '#8fd8ff', splat: '#8fe8ff', boss: 1, name: 'СНЕЖНАЯ КОРОЛЕВА', pref: 300 },
-  nutcracker:{ hp: 150, sp: 52,  r: 34, pts: 1200, col: '#b3121b', splat: '#ffd23f', boss: 1, name: 'ЩЕЛКУНЧИК' },
+  nutcracker:{ hp: 150, sp: 52,  r: 27, pts: 1200, col: '#b3121b', splat: '#ffd23f', boss: 1, name: 'ЩЕЛКУНЧИК' },
   giant:     { hp: 130, sp: 38,  r: 46, pts: 1000, col: '#f2f7ff', splat: '#bfe6ff', boss: 1, name: 'СНЕГОВИК-ВЕЛИКАН' },
 };
 // Режимы: сколько волн до победы и какие боссы приходят на каких волнах.
@@ -17,11 +17,26 @@ const ENM = {
 // (орда, карамель, хлопушка, ветер со льдом, буран); tr — строка про ловушки на карточке режима. Если боссов несколько, они идут в порядке списка
 // (Королева последней). Номер волны без записи — обычная волна.
 const MODES = {
-  easy:     { n: 'ЛЁГКИЙ МОРОЗЕЦ', t: -15, col: '#bfe9ff', d: 'Для первого знакомства\nс игрой', fin: 'Финал: Снежная Королева', tr: 'Ловушек меньше', trap: .15, hp: .9, waves: 15, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['queen'] } },
-  standard: { n: 'МЕТЕЛЬ', t: -25, col: '#8fd0ff', d: 'Для тех, кто освоился\nи готов к настоящей зиме', fin: 'Финал: Королева и Щелкунчик', tr: 'Обычное число ловушек', trap: .2, hp: 1, waves: 20, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['giant'], 20: ['nutcracker', 'queen'] } },
-  hardcore: { n: 'БУРАН', t: -35, col: '#7fa8ff', d: 'Для опытных и уверенных\nв себе игроков', fin: 'Финал: три босса сразу', tr: 'Ловушек больше, монстры крепче', trap: .25, hp: 1.15, waves: 25, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['giant'], 20: ['nutcracker', 'queen'], 25: ['krampus', 'nutcracker', 'queen'] } },
-  ultra:    { n: 'ВЕЧНАЯ МЕРЗЛОТА', t: -45, col: '#b99cff', d: 'Для самых отмороженных дедов\nв поиске новых ощущений', fin: 'Финал: все четыре босса', tr: 'Много ловушек и льда, монстры ещё крепче', trap: .3, hp: 1.3, tw: [1, 1, 1, 2.5, 1], waves: 30, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['giant'], 20: ['nutcracker', 'queen'], 25: ['krampus', 'nutcracker', 'queen'], 30: ['krampus', 'nutcracker', 'giant', 'queen'] } },
+  easy:     { n: 'ЛЁГКИЙ МОРОЗЕЦ', t: -15, col: '#bfe9ff', fin: 'Финал: Снежная Королева', tr: 'Ловушек меньше', trap: .15, hp: .9, waves: 15, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['queen'] } },
+  standard: { n: 'МЕТЕЛЬ', t: -25, col: '#8fd0ff', fin: 'Финал: Королева и Щелкунчик', tr: 'Обычное число ловушек', trap: .2, hp: 1, waves: 20, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['giant'], 20: ['nutcracker', 'queen'] } },
+  hardcore: { n: 'БУРАН', t: -35, col: '#7fa8ff', fin: 'Финал: три босса сразу', tr: 'Ловушек больше, монстры крепче', trap: .25, hp: 1.15, waves: 25, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['giant'], 20: ['nutcracker', 'queen'], 25: ['krampus', 'nutcracker', 'queen'] } },
+  ultra:    { n: 'ВЕЧНАЯ МЕРЗЛОТА', t: -45, col: '#b99cff', fin: 'Финал: все четыре босса', tr: 'Много ловушек и льда, монстры ещё крепче', trap: .3, hp: 1.3, tw: [1, 1, 1, 2.5, 1], waves: 30, bosses: { 5: ['krampus'], 10: ['nutcracker'], 15: ['giant'], 20: ['nutcracker', 'queen'], 25: ['krampus', 'nutcracker', 'queen'], 30: ['krampus', 'nutcracker', 'giant', 'queen'] } },
 };
+// Описания режимов: пять наборов, в каждом одна тема на все четыре карточки, от лёгкой к самой трудной.
+// При каждом открытии страницы выбирается случайный набор, один на все режимы; два раза подряд один и тот же не выпадает.
+const MODE_D = [
+  { easy: 'Для первого знакомства\nс игрой', standard: 'Для тех, кто освоился\nи готов к настоящей зиме', hardcore: 'Для опытных и уверенных\nв себе игроков', ultra: 'Для самых отмороженных дедов\nв поиске новых ощущений' },
+  { easy: 'Даже шапку\nможно не надевать', standard: 'Шапку надень.\nИ шарф тоже', hardcore: 'Шуба, валенки\nи завещание', ultra: 'Даже Снежная Королева\nнадевает тут шубу' },
+  { easy: 'Синоптики обещали\nлёгкий снежок', standard: 'Синоптики советуют\nостаться дома', hardcore: 'Синоптики уже\nэвакуировались', ultra: 'Для тех, кому Буран\nпоказался оттепелью' },
+  { easy: 'Олени рвутся\nв полёт', standard: 'Олени просят\nзимнюю резину', hardcore: 'Олени пишут\nзаявление на отпуск', ultra: 'Олени отказались лететь.\nДальше ты сам' },
+  { easy: 'Подарки доставят\nточно в срок', standard: 'Подарки доставят.\nНаверное', hardcore: 'Подарки доставят,\nно не все и не целыми', ultra: 'Отсюда не возвращаются.\nПодарки доставят посмертно' },
+];
+let descI = Math.floor(Math.random() * MODE_D.length);
+try {   // не тот же набор, что в прошлый раз
+  const was = localStorage.getItem('hohoboom_desc');
+  if (was !== null && +was === descI) descI = (descI + 1 + Math.floor(Math.random() * (MODE_D.length - 1))) % MODE_D.length;
+  localStorage.setItem('hohoboom_desc', descI);
+} catch (e) {}
 const MODE_KEYS = ['easy', 'standard', 'hardcore', 'ultra'];
 const TRAP_W = [1, 1, 1, 1, 1];   // веса видов ловушек по умолчанию: все поровну
 const SPEED_CAP_WAVE = 25;   // после этой волны обычные монстры больше не ускоряются (иначе к 30-й волне от них не убежать); здоровье растёт дальше

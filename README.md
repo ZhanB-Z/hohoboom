@@ -14,7 +14,8 @@ The in-game text is in Russian for now; an English version is planned.
 
 | | |
 |---|---|
-| ![Krampus arrives](screenshots/battle_krampus.webp) | ![Ice Laser](screenshots/battle_laser.webp) |
+| ![Ice Laser](screenshots/battle_laser_fan.webp) | ![Garland](screenshots/battle_garland.webp) |
+| ![The final wave](screenshots/battle_final.webp) | ![Krampus arrives](screenshots/battle_krampus.webp) |
 | ![The Nutcracker and a crowd](screenshots/battle_nutcracker.webp) | ![The Snow Queen's rage](screenshots/battle_queen.webp) |
 
 ## How to play
@@ -28,8 +29,8 @@ Download the repository and open `index.html` in a browser.
 - Q / mouse wheel / 1–4 — switch weapon
 - Tab — skills
 - P — pause and volume
-- R — restart
+- R — restart (press twice during a run)
 - M — mute
 
 ## Version
-0.43.0. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+0.44.0. See [CHANGELOG.md](CHANGELOG.md) for the full history.

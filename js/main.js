@@ -5,6 +5,8 @@ function frame(ts) {
   const raw = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
   if (state !== 'pause' && state !== 'skills') time += raw;   // на паузе и в «Навыках» мир замирает
   let dt = raw;
+  if (state === 'play') runT += raw;
+  if (restartT > 0) restartT -= raw;
   if (introT > 0 && state === 'play') {   // вступление босса: замедление времени
     introT -= raw; dt *= .15;
     shake = Math.max(shake, 4 * introA());
@@ -63,15 +65,18 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
   keys[e.code] = true;
   audioInit();
-  if (e.code === 'KeyM') muted = !muted;
+  if (e.code === 'KeyM' && !e.repeat) toggleMute();
   if (e.code === 'Tab' && !e.repeat) { toggleSkills(); return; }
   if (e.code === 'Escape' && state === 'skills') { if (skillSel) skillSel = null; else toggleSkills(); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'play') state = 'pause'; else if (state === 'pause') state = 'play'; }
-  if (e.code === 'Escape' && state === 'over' && overT > .8) state = 'menu';
+  if (e.code === 'Escape' && ((state === 'over' && overT > .8) || (state === 'win' && overT > 1.5))) { state = 'menu'; return; }
   if (state === 'menu' && loadDone()) { const k = { Digit1: 'easy', Digit2: 'standard', Digit3: 'hardcore', Digit4: 'ultra' }[e.code]; if (k) pickMode(k); }
-  if (e.code === 'Enter' && state === 'win' && overT > 1.5) { state = 'menu'; return; }
+  if ((e.code === 'Enter' || e.code === 'KeyR') && !e.repeat && state === 'win' && overT > 1.5) { startGame(); return; }   // тот же режим ещё раз
   if (e.code === 'Enter' && ((state === 'menu' && loadDone()) || (state === 'over' && overT > .8))) startGame();
-  if (e.code === 'KeyR' && (state === 'play' || state === 'pause' || (state === 'over' && overT > .8))) startGame();   // быстрый рестарт
+  if (e.code === 'KeyR' && !e.repeat) {   // быстрый рестарт; в бою и на паузе — двойным нажатием, чтобы не потерять забег случайно
+    if (state === 'over' && overT > .8) startGame();
+    else if (state === 'play' || state === 'pause') { if (restartT > 0) startGame(); else restartT = RESTART_WAIT; }
+  }
   if (state === 'pause') { if (e.code === 'Digit1') cycleVol('music'); if (e.code === 'Digit2') cycleVol('sfx'); if (e.code === 'Digit3') cycleVol('voice'); }
   if (state === 'play') {
     // тест голоса: Z, X, C, V, B проигрывают фразы по очереди (double, triple, massacre, dominating, owning)

@@ -7,7 +7,7 @@
 // TODO: оружие: обсудить новое оружие вроде ракетницы (rocket launcher)
 // TODO: ловушка «Порыв ветра»: сдувает Санту в случайную сторону (влево, вправо, вверх, вниз, по диагонали)
 // TODO: снежкомёт отстаёт от леденцов при прокачке: на него не действуют крит, Насквозь, Упругие конфеты и Гирлянда (вариант: крит на взрыв снежка)
-const VERSION = '0.43.0';   // версия игры: 0.<номер сборки>.<исправление>; история в CHANGELOG.md
+const VERSION = '0.44.0';   // версия игры: 0.<номер сборки>.<исправление>; история в CHANGELOG.md
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const TAU = Math.PI * 2;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -85,7 +85,7 @@ const ESPR = {
   // Щелкунчик (босс): идёт с саблей вперёд; при ударе о землю (stomp) — руки в стороны. На картинке удара он смотрит
   // вниз-вправо, aimRot поворачивает её так, чтобы лицо смотрело вперёд
   nutcracker: [
-    { src: 'Media/characters/nutcracker_walk.png', px: 340, py: 170, s: .23, aim: 'Media/characters/nutcracker_stomp.png', aimPx: 410, aimPy: 362, aimS: .25, aimRot: -1.05 },
+    { src: 'Media/characters/nutcracker_walk.png', px: 340, py: 170, s: .18, aim: 'Media/characters/nutcracker_stomp.png', aimPx: 410, aimPy: 362, aimS: .195, aimRot: -1.05 },
   ],
   // Снеговик-великан: картинка обычного снеговика, увеличенная; размер дальше меняется вместе с e.r (тает при отколах)
   giant: [

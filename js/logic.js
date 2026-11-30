@@ -111,7 +111,7 @@ function killEnemy(e) {
   if (ds) dying.push({ spr: ds, x: e.x, y: e.y, a: e.a, t: .18 });
   const d = ENM[e.t];
   const oldM = mult();
-  combo++; comboT = 2.4;
+  combo++; comboT = 2.4; maxCombo = Math.max(maxCombo, combo);
   addScore(d.pts, e.x, e.y);
   // мульти-килл
   mk = mkT > 0 ? mk + 1 : 1; mkT = .55;
@@ -164,7 +164,7 @@ function gameOver() {
   saveBest();
 }
 function victory() {   // последняя волна режима пройдена
-  state = 'win'; overT = 0; saveBest();
+  state = 'win'; overT = 0; saveBest(); saveWin();
   callout('НОВЫЙ ГОД СПАСЁН!', '#ffd23f', 64); sfx.wave(); shake = 10;
 }
 function collect(type) {

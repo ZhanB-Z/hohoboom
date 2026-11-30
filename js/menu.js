@@ -38,11 +38,16 @@ function drawModeButtons() {
     ctx.textAlign = 'center';
     fit(`${i + 1}  ${m.n}`, 22, true, r.y + 32, on ? '#ffd23f' : '#fff');
     fit(`−${-m.t}°`, 30, true, r.y + 68, m.col);   // температура: чем холоднее, тем сложнее
-    m.d.split('\n').forEach((ln, j) => fit(ln, 14, false, r.y + 94 + j * 18, '#d6e4ff'));
+    MODE_D[descI][r.k].split('\n').forEach((ln, j) => fit(ln, 14, false, r.y + 94 + j * 18, '#d6e4ff'));
     fit(m.tr, 13, false, r.y + 138, '#ff9a9a');
     fit(m.fin, 13, false, r.y + 158, '#8fa6cf');
     let rec = 0; try { rec = +localStorage.getItem('hohoboom_best_' + r.k) || 0; } catch (e) {}
     fit(`${m.waves} волн${rec ? '  •  рекорд ' + rec.toLocaleString('ru-RU') : ''}`, 14, false, r.y + 180, '#9fb6e0');
+    if (wins.has(r.k)) {   // режим пройден: зелёная галочка в углу карточки
+      const bx = r.x + r.w, by = r.y;
+      ctx.beginPath(); ctx.arc(bx, by, 15, 0, TAU); ctx.fillStyle = '#1f9d4d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx - 7, by); ctx.lineTo(bx - 2, by + 6); ctx.lineTo(bx + 7, by - 5); ctx.lineWidth = 3.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke();
+    }
     ctx.restore();
   }
   ctx.globalAlpha = .6 + .4 * Math.sin(time * 4); ctx.font = `bold 20px ${FONT}`; ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'center';
