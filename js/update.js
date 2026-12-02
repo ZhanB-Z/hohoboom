@@ -139,7 +139,7 @@ function updatePlayer(dt) {
 function updateWave(dt) {
   if (spawnQ.length) {
     spawnT -= dt;
-    if (spawnT <= 0 && introT <= 0) { spawnEnemy(spawnQ.shift()); spawnT = Math.max(.22, 1.05 - wave * .06) * rand(.6, 1.2); }
+    if (spawnT <= 0 && introT <= 0) { spawnEnemy(spawnQ.shift()); spawnT = spawnGap(wave) * rand(.6, 1.2); }
   } else if (!enemies.length) {
     if (clearT === 0) callout('ВОЛНА ПРОЙДЕНА!', '#9ae6ff', 52);
     clearT += dt;

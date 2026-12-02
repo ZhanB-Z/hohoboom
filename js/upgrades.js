@@ -12,7 +12,10 @@ function openUpgrade() {
   const pool = UPS.filter(u => U(u.k) < u.max);
   shuffle(pool);
   cards = pool.slice(0, 4);   // четыре улучшения на выбор
-  if (!cards.length) { startWave(wave + 1); return; }   // всё прокачано до максимума: сразу следующая волна
+  if (!cards.length) {   // всё прокачано до максимума: вместо навыка сердце и сразу следующая волна
+    if (P.hp < P.max) { P.hp++; addText(P.x, P.y - 40, '+❤', '#ff6b8a', 24); }
+    startWave(wave + 1); spawnGift(); P.inv = Math.max(P.inv, 1.2); eb = []; shocks = []; return;
+  }
   freeBoss = bossesAt(wave).length; freePick = freeBoss > 0; freeLeft = bossPicks(freeBoss);   // награда за боссов: свободный выбор
   state = 'upgrade'; upT = 0; chosen = null; uiParts = [];
   sfx.wave();

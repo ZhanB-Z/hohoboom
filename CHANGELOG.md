@@ -3,6 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer](https://semver.org/).
 Before 1.0 the version is 0.<build>.<patch>.
 
+## [0.45.0] — 2026-12-02
+### Changed
+- Modes differ from the first wave: number of monsters, their speed and how often they appear.
+- Permafrost (the fourth mode) is 35 waves instead of 30, with bosses on every fifth wave and all four at once on the last; monsters grow in number and health towards the end.
+- Monsters appear faster gradually up to wave 17 instead of jumping on waves 10–14; ordinary monsters gain health faster from wave 13.
+- With every skill maxed out, a heart is given instead of a choice.
+- Mode descriptions rewritten: four sets instead of five.
+- Mode cards: descriptions in red italics; the trap and final-boss lines in yellow, and the trap line also says how many monsters there are.
+
 ## [0.44.0] — 2026-11-30
 ### Added
 - Run time and best combo on the victory and game-over screens.

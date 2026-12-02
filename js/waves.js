@@ -41,7 +41,7 @@ function pickType(n) {
 }
 function startWave(n) {
   wave = n; spawnQ = [];
-  const cnt = 8 + n * 5;
+  const cnt = Math.round((8 + n * 5) * modeCnt(n));
   for (let i = 0; i < cnt; i++) spawnQ.push(pickType(n));
   if (n === 1 && TEST_WAVE1) for (const t in TEST_WAVE1) for (let k = 0; k < TEST_WAVE1[t]; k++) spawnQ.splice(Math.floor(rand(2, spawnQ.length + 1)), 0, t);
   if (n === 1 && TEST_FIRST.length) spawnQ = TEST_FIRST.slice();   // 1-я волна — только выбранные враги
@@ -57,8 +57,8 @@ function startWave(n) {
 }
 function makeEnemy(t, x, y, entered) {
   const d = ENM[t];
-  const hp = d.hp * (d.hp >= 4 ? MODES[mode].hp : 1) * (wave > 8 ? 1 + (wave - 8) * .1 : 1) * (d.boss ? 1 + .35 * Math.floor((wave - 1) / 15) : 1);
-  const e = { t, x, y, r: d.r, hp, mhp: hp, sp: d.sp * (1 + Math.min(wave, SPEED_CAP_WAVE) * (d.boss ? .01 : .03)) * rand(.95, 1.05),
+  const hp = d.hp * (d.hp >= 4 ? MODES[mode].hp : 1) * waveHp(wave, d.boss) * (d.boss ? 1 + .35 * Math.floor((wave - 1) / 15) : 1);
+  const e = { t, x, y, r: d.r, hp, mhp: hp, sp: d.sp * (1 + Math.min(wave, SPEED_CAP_WAVE) * (d.boss ? .01 : .03)) * (d.boss ? 1 : MODES[mode].sp) * rand(.95, 1.05),
     a: 0, fl: 0, fr: 0, ph: Math.random() * 6, dash: rand(2, 4), dashT: 0, kx: 0, ky: 0, dead: false,
     v: Math.floor(Math.random() * 100), entered: !!entered, sh: rand(1, 2.2), wind: 0, sd: Math.random() < .5 ? 1 : -1, sdT: rand(2, 4),
     pat: 0, spiral: 0, spT: 0, spA: 0, st: 3, stW: 0, sm: 6, boss: !!d.boss };

@@ -38,9 +38,13 @@ function drawModeButtons() {
     ctx.textAlign = 'center';
     fit(`${i + 1}  ${m.n}`, 22, true, r.y + 32, on ? '#ffd23f' : '#fff');
     fit(`−${-m.t}°`, 30, true, r.y + 68, m.col);   // температура: чем холоднее, тем сложнее
-    MODE_D[descI][r.k].split('\n').forEach((ln, j) => fit(ln, 14, false, r.y + 94 + j * 18, '#d6e4ff'));
-    fit(m.tr, 13, false, r.y + 138, '#ff9a9a');
-    fit(m.fin, 13, false, r.y + 158, '#8fa6cf');
+    const dl = MODE_D[descI][r.k].split('\n'), dsz = 16, dst = 'italic ';   // описание: две-три строки одного размера, по центру между температурой и финалом
+    ctx.font = `${dst}${dsz}px ${FONT}`;
+    const dk = Math.min(1, (r.w - 22) / Math.max(...dl.map(l => ctx.measureText(l).width)));
+    ctx.font = `${dst}${dsz * dk}px ${FONT}`; ctx.fillStyle = '#ff7b7b';
+    dl.forEach((l, j) => ctx.fillText(l, cx, r.y + 104 + (j - (dl.length - 1) / 2) * 18));
+    fit(m.tr, 13, false, r.y + 142, '#ffd27a');
+    fit(m.fin, 13, false, r.y + 158, '#ffd27a');
     let rec = 0; try { rec = +localStorage.getItem('hohoboom_best_' + r.k) || 0; } catch (e) {}
     fit(`${m.waves} волн${rec ? '  •  рекорд ' + rec.toLocaleString('ru-RU') : ''}`, 14, false, r.y + 180, '#9fb6e0');
     if (wins.has(r.k)) {   // режим пройден: зелёная галочка в углу карточки
